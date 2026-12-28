@@ -19,8 +19,6 @@ export const ECHOES = {
   pony: { place: 'lane', spot: 'hollow', reach: 70, look: .45, wall: { at: -3.4, x0: -1.9, y0: -.11, w: 5, h: 2.5, lamp: [.6, 1.4, 2.6] } },
   dig: { place: 'station', spot: 'hat', reach: 45, look: 0, wall: big(-3, { x0: -2.9, w: 5.8, h: 2.9, y0: -.13 }) }
 };
-/** Fetches the music of what a place remembers, so that it is there at the touch. */
-export const soon = id => { for (const k in ECHOES) if (ECHOES[k].place === id) A.soon(k); };
 /** How much of the band of 1958 comes through the wall: nothing before the memory of the place has been seen, and more as the evening goes on. The street hears a little of them all. */
 export const near = id => { const all = Object.keys(ECHOES), seen = all.filter(k => S.seen.echoes?.[k]), k = id === 'village' ? seen.length / all.length : +seen.some(n => ECHOES[n].place === id); return k * [.12, .16, .21, .27][(S.hour || 14) - 14]; };
 let play = null, tex = null; const along = (view, e) => view.W < view.H && e.tall != null ? e.tall : e.look;
@@ -35,10 +33,11 @@ export function still(view, name, t) { const e = ECHOES[name], step = stage(view
 export async function echo(game, name) {
   const e = ECHOES[name], { view } = game, room = view.room; if (!e || room.id !== e.place) return; const from = room.spot[e.spot].pos, seen = (S.seen.echoes ||= {}), again = seen[name], ctx = game.open('echo-' + name, { className: 'clear' }); let skip = false; const halt = new Promise(ok => { ctx.halt = () => { skip = true; ok(); }; }); const or = p => Promise.race([p, halt]);
   view.locked = true; view.rig.go(null); view.rig.tx = along(view, e); view.rig.ty = 0; view.toDim = 0;
-  const own = A.recall?.(name) || false, draw = stage(view, name), step = dt => { const at = own && !e.lines ? A.at() : null; draw(at == null || !play.play ? dt : clamp(at - play.play.t, 0, .1)); };   // where the memory has its own music, the shadows keep to it
+  const step = stage(view, name);
   if (again) ctx.after(900, () => ctx.act(U.skip, ctx.halt, { key: 'skip' }));
-  A.fx('reveal', { vol: own ? .45 : 1 }); A.duck?.(own ? 0 : .6); const up = view.reveal(from, e.reach, 3.2, k => A.then(k)); await or(wait(1500)); const off = () => view.jobs.delete(step); view.jobs.add(step); if (!skip) play.start(name, { wait: !!e.lines }); await up;
-  if (e.lines) { await or(wait(500)); for (let i = 0; i < e.lines.length && !skip; i++) { const [who, ...pair] = e.lines[i]; play.cue(i); if (own) A.cue(i); await or(ctx.speak(who, pair)); } }
+  A.fx('reveal', { vol: .6 }); A.duck?.(.3); const up = view.reveal(from, e.reach, 3.2, k => A.then(k));   // the music goes on where it is, and the band of 1958 takes it over
+  await or(wait(1500)); const off = () => view.jobs.delete(step); view.jobs.add(step); if (!skip) play.start(name, { wait: !!e.lines }); await up; A.duck?.(0);
+  if (e.lines) { await or(wait(500)); for (let i = 0; i < e.lines.length && !skip; i++) { const [who, ...pair] = e.lines[i]; play.cue(i); await or(ctx.speak(who, pair)); } }
   const t0 = performance.now(); while (!skip && !play.done && performance.now() - t0 < (window.__fast ? 60 : e.lines ? 9000 : 45000)) await or(wait(120)); if (!skip) await or(wait(e.lines ? 900 : 700));
-  ctx.root.querySelectorAll('.line').forEach(l => l.classList.add('gone')); play.stop(); A.fx('fade'); if (own) A.forget(skip ? 1 : 2.2); await view.reveal(null, 0, skip ? 1.2 : 2.6, k => A.then(k)); off(); play.stop(true); play.update(0); room.U.uShadowK.value = 0; A.duck?.(0); ctx.close(); seen[name] = 1; save(); A.past?.(near(room.id));
+  ctx.root.querySelectorAll('.line').forEach(l => l.classList.add('gone')); play.stop(); A.fx('fade', { vol: .7 }); await view.reveal(null, 0, skip ? 1.2 : 2.6, k => A.then(k)); off(); play.stop(true); play.update(0); room.U.uShadowK.value = 0; A.duck?.(0); ctx.close(); seen[name] = 1; save(); A.past?.(near(room.id));
 }

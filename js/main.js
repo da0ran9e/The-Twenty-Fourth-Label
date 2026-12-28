@@ -10,7 +10,7 @@ import { feet } from './world/feet.js';
 import { Marks } from './marks.js';
 import { hud } from './hud.js';
 import { PLACES, CLUES, has, kept, nameOf } from './places.js';
-import { echo, soon, near } from './echo.js';
+import { echo, near } from './echo.js';
 import { title } from './title.js';
 
 Object.assign(T.parcels, EXTRA.parcels); document.documentElement.lang = S.lang; onLang(() => { document.title = tr(T.title); }); S.seen.echoes ||= {};
@@ -56,7 +56,7 @@ export const game = {
     busy = true; game.quiet(true); aside(null); const was = view.room?.id, coming = view.load(id); if (was === 'village' && view.rig.v['go:' + id]) { view.rig.go('go:' + id); await wait(850); }
     if (was && !silent) A.fx(was === 'village' && id === 'counter' ? 'bell' : was === 'village' || id === 'village' ? 'door' : 'step'); await fade(true); const late = setTimeout(() => { black.textContent = tr(U.loading); black.classList.add('late'); }, 900); let room; try { room = await coming; } catch (e) { console.error(e); } clearTimeout(late); black.classList.remove('late'); if (!room) { view.rig.go(null); await fade(false); busy = false; game.quiet(false); return void aside(U.lost, 5000); }
     const P = PLACES[id]; for (const [k, pos] of Object.entries(P.spots || {})) room.spot[k] ||= { pos }; Object.assign(room.view, P.views); view.show(room); P.enter?.(game); if (id === 'village') { room.feet && room.scene.remove(room.feet); room.feet = feet(room, S.been.map(p => room.spot['path:' + p]?.pts).filter(Boolean)); }
-    const first = !S.been.includes(id), start = view.W < view.H ? P.tall || 0 : 0; view.rig.x = view.rig.tx = start; S.last = id; if (first) S.been.push(id); save(); A.music(P.music, near(id)); A.amb(P.amb); soon(id); const back = id === 'village' && 'go:' + (from || { sorting: 'counter', upstairs: 'counter' }[was] || was); if (back && view.rig.v[back]) { view.rig.go(back); view.rig.k = 1; view.rig.go(null); }
+    const first = !S.been.includes(id), start = view.W < view.H ? P.tall || 0 : 0; view.rig.x = view.rig.tx = start; S.last = id; if (first) S.been.push(id); save(); A.music(P.music, near(id)); A.amb(P.amb); const back = id === 'village' && 'go:' + (from || { sorting: 'counter', upstairs: 'counter' }[was] || was); if (back && view.rig.v[back]) { view.rig.go(back); view.rig.k = 1; view.rig.go(null); }
     if (first && id !== 'village' && !silent) view.glance(start - (view.W < view.H ? .62 : .3), start, 3.4); game.refresh(); await fade(false); if (silent) return; if (back) await view.settle(.14); busy = false; game.quiet(false); hours(); if (!view.small) (id === 'village' ? ['counter', 'plums'] : ['village']).forEach(p => view.cache.has(p) || view.hint(p));
   },
   refresh() { const room = view.room; if (!room) return; marks.set(PLACES[room.id].marks().filter(m => room.spot[m.spot] && (!m.when || m.when())).map(m => ({ ...m, pos: room.spot[m.spot].pos, fresh: m.fresh?.(room.id) }))); },

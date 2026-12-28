@@ -8,9 +8,7 @@
 //   A.past(0..1)          how much of the band of 1958 can still be heard here in 1998, through the wall
 //   A.sting(name, { at }) a few notes in the key of the place: found solved hour
 //   A.vol({ music, sfx }) 0..1                                          A.soon(name)         fetch a piece before it is needed
-//   A.recall(name)        a memory's own music, from the touch on (see memory.js); A.at() then tells the shadows how far it has got; A.forget(secs) lets it go
-//   A.cue(i)              where people speak: the music of line i
-import { MEMORY, STING } from './memory.js';
+import { STING } from './stings.js';
 import { S } from './state.js';
 import { clamp, lerp, rand, pick } from './util.js';
 
@@ -19,18 +17,19 @@ export const TUNE = [69, 70, 72, 69, 67, 65, 67, 69, 67, 62, 67];
 
 /** Pieces that go by another name in the game: the way home begins with the coat. */
 const PIECE = { title: 'village', coat: 'hook' };
-/** L: seconds in one pass. pair: two files of the same length, _a for 1998 and _b for 1958. key: semitones from F to the note it is at home on. both: 1958 will be wanted here, so fetch it at once.
- *  after: another 1998, once the memory of the place has been seen. rounds: passes before the music takes a rest. bar: seconds in a bar, for pieces that follow one another on a bar line.
+/** L: seconds in one pass. pair: two files of the same length, _a for 1998 and _b for 1958. key: semitones from F to the note it is at home on. both: this place remembers something, so 1958 is fetched as soon as 1998 is playing.
+ *  after: another 1998, once the memory of the place has been seen. bar: seconds in a bar, for pieces that follow one another on a bar line.
+ *  A place has one piece of about three minutes: one tune, one tempo. Whatever happens there, the piece goes on; a touch only changes who is playing it.
  *  Every file starts HEAD seconds early, with the end of the loop, and runs on a little past it, so the seam never falls on the padding of the MP3. */
 const TRACK = {
-  village: { L: 62, pair: 1, key: 0 }, counter: { L: 104, pair: 1, key: 5, both: 1, rounds: 2 }, sorting: { L: 57.6, pair: 1, key: 0 }, upstairs: { L: 54, pair: 1, key: 0 }, plums: { L: 52, pair: 1, key: 2, after: 'plums_c' },
-  shed: { L: 49.2, pair: 1, key: -3 }, lane: { L: 72, pair: 1, key: 0 }, tophouse: { L: 57, pair: 1, key: -3 }, station: { L: 45.6, pair: 1, key: -2 },
+  village: { L: 185.80667, pair: 1, key: 0 }, counter: { L: 177.39, pair: 1, key: 5, both: 1 }, sorting: { L: 172.8, pair: 1, key: 0, both: 1 }, upstairs: { L: 180, pair: 1, key: 0, both: 1 }, plums: { L: 180, pair: 1, key: 2, both: 1, after: 'plums_c' },
+  shed: { L: 172.8, pair: 1, key: -3, both: 1 }, lane: { L: 180, pair: 1, key: 0, both: 1 }, tophouse: { L: 168, pair: 1, key: -3, both: 1 }, station: { L: 181.62, pair: 1, key: -2, both: 1 },
   hook: { L: 28.8, bar: 3.6, next: 'pocket' }, pocket: { L: 28.8, bar: 3.6, next: 'kettle' }, kettle: { L: 28.8, bar: 3.6, next: 'names' }, names: { L: 28.8, bar: 3.6, next: 'slip' }, slip: { L: 14.4, bar: 3.6, next: 'two' }, two: { L: 28.8, bar: 3.6, next: 'film' }, film: { L: 0 }, credits: { L: 0, key: 5 }
 };
+/** Samples a second in the music once it is unpacked. Three minutes at 48000 would be 70 MB; at 32000 they are 46, and what is lost lies above the smallest bell. */
+const RATE = 32000;
 /** Noises that are chords: they are played in the key of the place. */
 const TUNED = ['reveal', 'fade', 'good'];
-/** Seconds from the touch to the beginning of the play on the wall. */
-const LEAD = 1.5;
 const HEAD = .15, SR = 44100, PI = Math.PI, hz = m => 440 * 2 ** ((m - 69) / 12), N = () => Math.random() * 2 - 1;
 const where = f => { try { return new URL('../audio/' + f + '.mp3', import.meta.url).href; } catch { return 'audio/' + f + '.mp3'; } };
 
@@ -239,7 +238,7 @@ class Sound {
     if (this.x) return this.wake(); const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* only iPhones have it: sound even with the ring switch off */ }
     let x; try { x = this.x = new AC(); } catch { this.x = null; return; } const g = (v, to) => { const n = x.createGain(); n.gain.value = v; n.connect(to); return n; }, lim = x.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 4; lim.ratio.value = 14; lim.attack.value = .002; lim.release.value = .15; lim.connect(x.destination);
-    this.out = g(1, lim); this.mus = g(this.level.music, this.out); this.low = g(1, this.mus); this.sfx = g(this.level.sfx, this.out); this.air = g(.8, this.sfx);
+    this.out = g(1, lim); this.mus = g(this.level.music, this.out); const top = x.createBiquadFilter(); top.type = 'highshelf'; top.frequency.value = 8500; top.gain.value = x.sampleRate > RATE ? 2.5 : 0; /* music unpacked at a lower rate comes out a little dull */ top.connect(this.mus); this.low = g(1, top); this.sfx = g(this.level.sfx, this.out); this.air = g(.8, this.sfx);
     const n = Math.round(1.7 * x.sampleRate), ir = x.createBuffer(2, n, x.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / x.sampleRate; y += (N() - y) * (.12 + .7 * Math.exp(-t * 5)); d[i] = y * Math.exp(-t * 4.6) * Math.min(1, t / .012); } let e = 0; for (const v of d) e += v * v; const k = .8 / Math.sqrt(e); for (let i = 0; i < n; i++) d[i] *= k; for (const [ms, a] of [[7, .30], [13, -.22], [19, .18], [29, -.13], [41, .10]]) d[Math.round((ms + c * 1.7) / 1000 * x.sampleRate)] += a; }
     this.hall = x.createConvolver(); this.hall.normalize = false; this.hall.buffer = ir; this.hall.connect(this.sfx);
     const s = x.createBufferSource(), hush = x.createBuffer(1, 1, SR); s.buffer = hush; s.connect(x.destination); s.start(0);   // iPhones open the door at the first sound that is played inside a tap
@@ -291,16 +290,19 @@ class Sound {
 
   /** Music gives way: a little to a voice, a lot to the string, and to whoever asks. */
   duck(k) { this.asked = clamp(+k || 0); if (this.x) this.hush(); }
-  hush() { const t = this.x.currentTime, [a, b] = this.t.sting, d = Math.max(this.asked, t - this.t.talk < .7 ? this.mem ? .25 : .5 : 0, t - this.t.pluck < 2.4 ? .85 : 0, t > a && t < b ? .6 : 0); if (d === this.held) return; this.low.gain.setTargetAtTime(1 - .82 * d, t, d > (this.held || 0) ? .09 : .55); this.held = d; }
-  /** Fetches what will be wanted: a memory's music, or a piece. */
-  soon(name) { if (!this.x) return; const id = PIECE[name] ?? name, T = TRACK[id]; if (MEMORY[name]) this.load('then_' + name); else if (T) this.load(T.pair ? id + '_a' : id); }
-  /** A file, fetched and unpacked once. A minute of music takes 20 MB when it is unpacked, so only about four minutes are kept: the ones used last. */
+  hush() { const t = this.x.currentTime, [a, b] = this.t.sting, d = Math.max(this.asked, t - this.t.talk < .7 ? .4 : 0, t - this.t.pluck < 2.4 ? .85 : 0, t > a && t < b ? .6 : 0); if (d === this.held) return; this.low.gain.setTargetAtTime(1 - .82 * d, t, d > (this.held || 0) ? .09 : .55); this.held = d; }
+  /** Fetches a piece that will be wanted. */
+  soon(name) { if (!this.x) return; const id = PIECE[name] ?? name, T = TRACK[id]; if (T) this.load(T.pair ? id + '_a' : id); }
+  /** A file, fetched and unpacked once. Only about six minutes are kept: the ones used last, and whatever is playing. */
   load(file) {
     let p = this.files.get(file); if (p) { this.files.delete(file); this.files.set(file, p); return p; }
-    p = this.fetch(file).then(b => { if (b) p.secs = b.duration; else this.files.delete(file); this.tidy(file); return b; }); this.files.set(file, p); return p;
+    p = this.fetch(file, RATE).then(b => { if (b) p.secs = b.duration; else this.files.delete(file); this.tidy(file); return b; }); this.files.set(file, p); return p;
   }
-  async fetch(file) { try { const r = await fetch(where(file)); if (!r.ok) throw 0; const raw = await r.arrayBuffer(); return await new Promise((ok, no) => { const q = this.x.decodeAudioData(raw, ok, no); q?.then?.(ok, no); }); } catch { return null; } }
-  tidy(last) { const used = [last, ...Object.values(this.cur?.had || {})]; let sum = 0; for (const p of this.files.values()) sum += p.secs || 0; for (const [k, p] of this.files) { if (sum <= 240) break; if (!p.secs || used.includes(k)) continue; this.files.delete(k); sum -= p.secs; } }
+  async fetch(file, rate) {
+    const unpack = (c, raw) => new Promise((ok, no) => { const q = c.decodeAudioData(raw, ok, no); q?.then?.(ok, no); });
+    try { const r = await fetch(where(file)); if (!r.ok) throw 0; const raw = await r.arrayBuffer(), C = window.OfflineAudioContext; if (rate && C) try { return await unpack(new C(2, 1, rate), raw.slice(0)); } catch { /* then as it comes */ } return await unpack(this.x, raw); } catch { return null; }
+  }
+  tidy(last) { const used = [last, ...Object.values(this.cur?.had || {})]; let sum = 0; for (const p of this.files.values()) sum += p.secs || 0; for (const [k, p] of this.files) { if (sum <= 370) break; if (!p.secs || used.includes(k)) continue; this.files.delete(k); sum -= p.secs; } }
 
   /** near: see past(). */
   music(name, near = 0) {
@@ -315,49 +317,36 @@ class Sound {
       if (old.t0 > x.currentTime) away();   // it was waiting for its bar line and now never comes in
       else { if (!wait) old.g.gain.cancelScheduledValues(t); old.g.gain.setTargetAtTime(0, t, id === 'film' ? .12 : wait ? .25 : .6); setTimeout(away, wait * 1000 + 4500); if (old.T.pair && !old.still) this.left[old.id] = [t - old.t0, t]; }
     }
-    this.cur = null; const T = TRACK[id]; if (!T) return; const been = this.left[id], back = T.pair && been && t - been[1] < 120 ? been[0] : 0;   // come back within two minutes and the tune goes on where it was
+    this.cur = null; const T = TRACK[id]; if (!T) return; const been = this.left[id], back = T.pair && been && t - been[1] < 600 ? been[0] : 0;   // come back within ten minutes and the tune goes on where it was
     const c = this.cur = { id, T, src: {}, buf: {}, had: {}, g: g(0), a: g(1), b: g(0), far: x.createBiquadFilter(), t0: t + (wait ? 0 : .06) - back, still: 0, up: 0 }; c.far.type = 'lowpass'; c.far.frequency.value = 800; c.a.connect(c.g); c.b.connect(c.far); c.far.connect(c.g); c.g.connect(this.low);
-    this.join(c, 'a', !T.pair ? id : T.after && this.near ? T.after : id + '_a'); if (T.pair && (T.both || this.near || this.years)) this.join(c, 'b', id + '_b'); if (T.next) this.soon(T.next); this.year(); if (T.key != null) { this.warm(['reveal', 'fade']); this.stings(); }
+    this.join(c, 'a', !T.pair ? id : T.after && this.near ? T.after : id + '_a'); if (T.pair && (this.near || this.years)) this.join(c, 'b', id + '_b'); if (T.next) this.soon(T.next); this.year(); if (T.key != null) { this.warm(['reveal', 'fade']); this.stings(); }
   }
   /** One of the two years of a piece, fetched and set going in time with the other. */
-  join(c, k, file) { if (c.off || c.had[k] === file) return; c.had[k] = file; this.load(file).then(b => { if (!b) { if (c.had[k] === file) delete c.had[k]; } else if (!c.off && c.had[k] === file) { c.buf[k] = b; this.run(c, k); this.year(); } }); }
+  join(c, k, file) { if (c.off || c.had[k] === file) return; c.had[k] = file; this.load(file).then(b => { if (!b) { if (c.had[k] === file) delete c.had[k]; } else if (!c.off && c.had[k] === file) { c.buf[k] = b; this.run(c, k); this.year(); if (c.T.both) this.join(c, 'b', c.id + '_b'); } }); }
   run(c, k) {
     const x = this.x, b = c.buf[k], L = c.T.L, s = x.createBufferSource(), at = Math.max(x.currentTime + .03, c.t0), p = at - c.t0; s.buffer = b; s.connect(c[k]);
     if (L && b.duration > L + .1) { s.loop = true; s.loopStart = HEAD - .05; s.loopEnd = HEAD - .05 + L; s.start(at, HEAD - .05 + (p + .05) % L); } else { if (L) s.loop = true; else if (p > b.duration - HEAD) return; s.start(at, HEAD + p % b.duration); if (!L) s.onended = () => { if (this.cur === c && !c.off) c.over = true; }; }
     try { c.src[k]?.stop(at); } catch { /* it had not begun */ } c.src[k] = s; if (!c.up) { c.up = 1; c.g.gain.setValueAtTime(0, at); c.g.gain.linearRampToValueAtTime(1, at + (p > .5 ? .7 : c.T.pair ? .25 : .02)); }
   }
-  /** From the top again, at that second: after a rest, or after a memory. */
+  /** From the top again, at that second, after a rest. */
   again(c, at) { c.still = 0; c.up = 0; c.t0 = at; c.g.gain.cancelScheduledValues(0); c.g.gain.setTargetAtTime(0, this.x.currentTime, .08); for (const k in c.buf) this.run(c, k); }
-  /** Three times round, and then the music has nothing to say for twenty or thirty seconds. There is the wind, and the clock. */
+  /** Twice round, or three times for the short ones on the way home, and then the music has nothing to say for a little while. There is the wind, and the clock. */
   rest(t) {
-    const c = this.cur; if (!(c?.T.pair || c?.T.bar) || !c.up || this.mem) return; const end = c.t0 + (c.T.rounds || 3) * c.T.L; if (c.still) { if (t > c.still) this.again(c, t + .1); return; }
-    if (t > end - 1.6) { c.still = Math.max(t, end) + rand(20, 30); c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, Math.max(t, end - 1.1), .4); }
+    const c = this.cur; if (!(c?.T.pair || c?.T.bar) || !c.up || this.years) return; const L = c.T.L; let end = c.t0 + (c.T.pair ? 2 : 3) * L; while (end < t - 1) end += L; /* a memory ran past it */ if (c.still) { if (t > c.still) this.again(c, t + .1); return; }
+    if (t > end - 1.6) { c.still = Math.max(t, end) + rand(12, 20); c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, Math.max(t, end - 1.1), .4); }
   }
   /** How much of the old band comes through the wall here: nothing until the memory of the place has been seen, and more as the evening goes on. */
   past(k) { this.near = clamp(+k || 0); const c = this.cur; if (!c?.T.pair) return; if (this.near) { this.join(c, 'b', c.id + '_b'); if (c.T.after) this.join(c, 'a', c.T.after); } this.year(); }
   /** A few notes in the key of the place, played by people, at seconds from now. The room's music makes way. */
   sting(name, { at = 0 } = {}) {
-    if (!this.on || this.mem || !Object.hasOwn(STING, name)) return; const x = this.x, t0 = x.currentTime + at, [from, len] = STING[name];
-    this.stings().then(b => { if (!b || this.mem) return; const t = Math.max(x.currentTime + .02, t0), s = x.createBufferSource(); s.buffer = b; s.connect(this.mus); s.start(t, from, len); this.t.sting = [t - .12, t + len * .6]; });
+    if (!this.on || !Object.hasOwn(STING, name)) return; const x = this.x, t0 = x.currentTime + at, [from, len] = STING[name];
+    this.stings().then(b => { if (!b) return; const t = Math.max(x.currentTime + .02, t0), s = x.createBufferSource(); s.buffer = b; s.connect(this.mus); s.start(t, from, len); this.t.sting = [t - .12, t + len * .6]; });
   }
   stings() { const k = 'sting_' + this.key; let p = this.noise.get(k); if (!p) { p = this.fetch(k); this.noise.set(k, p); p.then(b => b || this.noise.delete(k)); } return p; }
-  /** The touch: the room's music stops to listen and the memory's own begins. False if the memory has none; then the room's 1958 will do. */
-  recall(name) {
-    if (!this.on || !MEMORY[name]) return false; this.forget(.2); const x = this.x, m = this.mem = { name, t0: x.currentTime + .04, g: x.createGain(), src: [], cut: Array.isArray(MEMORY[name]) ? MEMORY[name] : null, buf: null }; this.solo = true; m.g.connect(this.low); this.year();
-    if (this.cur?.T.after) this.load(this.cur.T.after); this.load('then_' + name).then(b => { if (!b || this.mem !== m) return; m.buf = b; if (!m.src.length) this.enter(m, m.cut?.[0] || [HEAD, b.duration - HEAD], m.t0); }); return true;
-  }
-  /** Line i begins. What the music was doing dies away, and this line's own take comes in. */
-  cue(i) { const m = this.mem, c = m?.cut?.[i + 1]; if (!c || !m.buf) return; const t = this.x.currentTime; for (const [, g] of m.src) g.gain.setTargetAtTime(0, t, .1); this.enter(m, c, t + .02); }
-  /** One take of a memory, from that second of its file on, late if the file was late. */
-  enter(m, [from, len], t0) { const x = this.x, at = Math.max(x.currentTime + .02, t0), p = at - t0; if (p > len - 1) return; const s = x.createBufferSource(), g = x.createGain(); s.buffer = m.buf; s.connect(g); g.connect(m.g); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + (p > .3 ? .5 : .02)); s.start(at, from + p, len - p); m.src.push([s, g]); }
-  /** Seconds into the play, by the music, as it is heard; null when there is nothing to go by. */
-  at() { const m = this.mem, x = this.x; return m && this.on ? x.currentTime - m.t0 - LEAD - Math.min(.3, x.outputLatency || 0) : null; }
-  forget(secs = 1) { const m = this.mem; if (!m) return; this.mem = null; const t = this.x.currentTime; m.g.gain.cancelScheduledValues(t); m.g.gain.setTargetAtTime(0, t, secs / 3); setTimeout(() => { for (const [q] of m.src) try { q.stop(); } catch { /* it is over */ } m.g.disconnect(); }, secs * 2200); this.year(); if (this.cur?.T.pair && this.cur.up) this.again(this.cur, t + secs + .8); }   // and the room begins its tune again from the top
   /** How far we are from 1998 (0) to 1958 (1): the same bar of the same tune, other players. */
-  then(k) { k = clamp(+k || 0); if (k === this.years || Math.abs(k - this.years) < .02 && k > 0 && k < 1) return; this.years = k; if (!this.x) return; const c = this.cur; if (k && c?.T.pair && !this.mem) this.join(c, 'b', c.id + '_b'); this.year(); this.breathe(.25); }
+  then(k) { k = clamp(+k || 0); if (k === this.years || Math.abs(k - this.years) < .02 && k > 0 && k < 1) return; this.years = k; if (!this.x) return; const c = this.cur; if (k && c?.T.pair) { this.join(c, 'b', c.id + '_b'); if (c.still) this.again(c, this.x.currentTime + .1); } this.year(); this.breathe(.25); }
   year() {
-    const c = this.cur; if (!c) return; const t = this.x.currentTime, own = !!this.mem, k = !c.T.pair || !c.src.b ? 0 : !c.src.a ? 1 : this.years; if (!this.years && !own) this.solo = false;   // solo: a memory that had its own music goes straight back to 1998
-    const now = own ? 0 : Math.cos(k * PI / 2), then = own ? 0 : Math.max(this.solo ? 0 : Math.sin(k * PI / 2), c.T.pair ? this.near : 0); c.a.gain.setTargetAtTime(now, t, own ? .22 : .1); c.b.gain.setTargetAtTime(then, t, own ? .22 : this.years ? .1 : .5); c.far.frequency.setTargetAtTime(this.solo ? 1100 : 1100 * 18 ** k, t, .15);
+    const c = this.cur; if (!c) return; const t = this.x.currentTime, k = !c.T.pair || !c.src.b ? 0 : !c.src.a ? 1 : this.years; c.a.gain.setTargetAtTime(Math.cos(k * PI / 2), t, .1); c.b.gain.setTargetAtTime(Math.max(Math.sin(k * PI / 2), c.T.pair ? this.near : 0), t, this.years ? .1 : .5); c.far.frequency.setTargetAtTime(1100 * 18 ** k, t, .15);
   }
 
   amb(name) { this.place = name && Object.hasOwn(PLACE, name) ? PLACE[name] : null; if (this.x) this.breathe(1.1); }

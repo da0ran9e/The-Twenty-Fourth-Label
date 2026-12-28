@@ -1,0 +1,6 @@
+/* the photograph and the glass: js/things/photo.js */
+.ph { position:absolute; inset:0; overflow:hidden; touch-action:none; cursor:grab } .ph.held { cursor:none } .ph:focus-visible { outline:none }
+.ph-print { position:absolute; left:0; top:0; transform-origin:50% 50%; -webkit-transform-style:preserve-3d; transform-style:preserve-3d; will-change:transform }
+.ph-print::before { content:''; position:absolute; inset:1.2%; box-shadow:0 14px 34px 6px rgba(0,0,0,.6),0 2px 7px rgba(0,0,0,.5) }
+.ph-print img { position:absolute; inset:0; width:100%; height:100%; display:block; -webkit-backface-visibility:hidden; backface-visibility:hidden; -webkit-user-drag:none; pointer-events:none } .ph-print .rear { transform:rotateY(180deg) }
+.ph-glass,.ph-shade,.ph-lens { position:absolute; left:0; top:0; pointer-events:none; will-change:transform; transform-origin:0 0; -webkit-user-drag:none } .ph-shade { opacity:.72 } .ph-lens { border-radius:50% }

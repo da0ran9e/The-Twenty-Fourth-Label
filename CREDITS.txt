@@ -1,0 +1,41 @@
+The nine places (site/rooms, site/js/world)
+- Models: Poly Haven (antique_ceramic_vase_01, bench_vice_01, brass_pan_01, cardboard_box_01, concrete_cat_statue, cross_pein_hammer, fir_sapling, garden_gnome, GreenChair_01, hand_plane_no4, hand_truck, Lantern_01, mantel_clock_01, metal_jug, old_bed_frame, painted_wooden_chair_01, painted_wooden_chair_02, planter_pot_clay, rubber_boots, rusted_spade_01, tea_set_01, vintage_binocular, vintage_crutches_01, vintage_hand_drill, vintage_oil_lamp, vintage_suitcase, wicker_basket_01, wooden_broom, wooden_crate_01, wooden_stool_01), CC0. Everything else in the rooms, the village, the hills and the snow was modelled by our scripts (build/rooms, build/props*.py), lit twice, for 1998 and for 1958, and baked with Blender's Cycles.
+- Surfaces: Poly Haven (castle_wall_slates, curly_teddy_natural, dark_wood, floral_jacquard, gingham_check, hessian_380, knitted_fleece, marble_01, old_wood_floor, plywood, raw_wooden_floor_01, rough_linen, slate_floor, slate_floor_03, snow_02, velour_velvet, weathered_planks, white_plaster_02, wood_floor_worn, wood_table_001, wood_table_worn, wool_boucle, yellow_stone_wall) and ambientCG (Cardboard004, Ice004, PaintedPlaster017, PaintedWood008A, Paper001, Paper003), CC0.
+- Drawing the rooms in the page: three.js r160, MIT (site/js/lib/three.LICENSE.txt).
+
+Paper objects (site/img/paper1, site/js/things: pocket, notebook, newspaper, drawing, form, cards, crumple, advert)
+- Playing card faces: Adrian Kennard, me.uk/cards, CC0 (from the npm package @letele/playing-cards 0.1.0), aged by us. The joker and the card back are ours.
+- Surfaces and relief: Poly Haven (wood_table_001, painted_plaster_wall) and ambientCG (Paper001, Paper005, Paper006, Leather037 and others), CC0.
+- Engravings in the catalogue page: drawn by our script from Poly Haven model pictures, CC0.
+- Typed figures: Courier Prime, SIL Open Font License. The other typefaces are listed in site/fonts/LICENSES.txt.
+
+Paper objects (site/img/paper2, site/js/things: stairs, order, socks, slip, vicar, admissions, receipt, spike, visitors, linelog)
+- Surfaces: ambientCG (Paper001, Paper003, Paper005, Leather037, Cardboard002, Wood026, Wood049, Fabric030) and Poly Haven (old_wood_floor, wood_cabinet_worn_long), CC0.
+- Socks, drawers, bill spike, receipts and pencil: modelled and rendered by our scripts (build/paper2*.py). Marbling, engravings, carving and handwriting: made by our scripts.
+- The typefaces are listed in site/fonts/LICENSES.txt.
+
+The rubbing, the floorboards and the torn recipe (site/img/games1, site/js/games: rub, knock, recipe)
+- Surfaces and relief: Poly Haven (wood_planks, wood_floor_worn, wood_table_worn) and ambientCG (Paper001, Paper006), CC0, relit and worn by our own script (build/games1.py).
+- Pencil, rubber and walking stick: modelled and rendered by us (build/games1_props.py).
+- The grandmother's hand: Comforter; Mr Crisp's hand: Estonia. Both SIL Open Font License, listed in site/fonts/LICENSES.txt.
+
+The nine parcels and the kettle (site/img/games2, site/js/games: parcels, steam)
+- Surfaces and relief: Poly Haven (wood_table, wool_boucle) and ambientCG (PaintedWood008A, PaintedPlaster017), CC0.
+- Parcels, kettle, gas ring, matchbox, cap, snow and window: modelled and rendered by our scripts (build/parcels.py, build/parcels_kit.py, build/parcels_steam.py). Flames, steam, mist, snowfall, the village and the slip of paper: drawn by the page itself.
+
+The things held in the hand (site/hands, site/js/hand.js, site/js/things: kettle, tin, cups, harness, cap)
+- Kettle, biscuit tin with its picture, cups, harness and cap: modelled, painted and baked by our scripts (build/hands.py, build/handkit.py, build/handpaint.py).
+- Table top under the cups: Poly Haven (wood_table_worn), CC0.
+- Reading the models: GLTFLoader and BufferGeometryUtils from the examples of three.js r160, MIT, the same licence as three.js itself (site/js/lib/three.LICENSE.txt).
+
+The photograph of the thirty-one (site/img/photo, site/img/pegs/photo.webp, site/js/things/photo.js)
+- Models: Poly Haven (marble_bust_01, horse_head, rubber_boots, rusted_spade_01, painted_wooden_chair_02, vintage_crutches_01), CC0. All thirty-one faces were modelled from the one marble bust, the pony from the horse's head.
+- People, clothes, paper hats, snow, railway and magnifying glass: modelled, rendered and printed in a darkroom of our own by our scripts (build/photo*.py).
+
+Sound (site/js/audio.js, site/audio, build/audio)
+- All noises, the 8-bit voices, the plucked string and the sounds of each place: made in the page by our own code. No recordings.
+- Music: written, arranged and rendered by our scripts (build/audio: tunes.py, rooms.py, cues.py). Tunes: “Cranham” (In the bleak midwinter), Gustav Holst, 1906, public domain; “The Holly and the Ivy”, traditional. The counter’s waltz, the Top House waltz, the sorting room’s tiptoe, the tune hummed upstairs, the dolls’ march in the shed and the music of the eight memories are ours.
+- Single notes the players are built from:
+  - University of Iowa Electronic Music Studios, Musical Instrument Samples (trumpet, B flat clarinet, bassoon, flute, tenor trombone, tuba, violin, plucked violin, cello and double bass, xylophone, orchestra bells), recorded by Lawrence Fritts: “freely available ... may be downloaded and used for any projects, without restrictions”. theremin.music.uiowa.edu/MIS.html
+  - VSCO 2 Community Edition by Versilian Studios / Sam Gossner (horn, violin section, cello section, small chamber organ), CC0. github.com/sgossner/VSCO-2-CE; the organ note by note from freesound.org/people/Samulis
+  - Upright Piano KW from the FreePats project, a Kawai in a living room, recorded by Gonzalo and Roberto, CC0. freepats.zenvoid.org

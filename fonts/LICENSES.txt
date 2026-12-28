@@ -1,0 +1,78 @@
+All fonts here are under the SIL Open Font License 1.1. Its full text is in OFL.txt.
+
+== eb-garamond
+Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12) EBGaramond-Italic[wght].ttf: Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== cabin
+Copyright 2018 The Cabin Project Authors (https://github.com/impallari/Cabin) Cabin-Italic[wdth,wght].ttf: Copyright 2018 The Cabin Project Authors (https://github.com/impallari/Cabin)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== comforter
+Copyright 2015 The Comforter Project Authors (https://github.com/googlefonts/comforter)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== estonia
+Copyright 2010-2021 The Estonia Project Authors (https://github.com/googlefonts/estonia)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== oooh-baby
+Copyright 2004-2021 The Oooh Baby Project Authors (https://github.com/googlefonts/oooh-baby)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== mansalva
+Copyright 2022 The Mansalva Project Authors (https://github.com/carolinashort/mansalva)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== league-gothic
+Copyright 2020 The League Gothic Project Authors (https://github.com/theleagueof/league-gothic)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== old-standard-tt
+Copyright 2011 The Old Standard Project Authors (amkryukov@gmail.com) OldStandard-Italic.ttf: Copyright 2011 The Old Standard Project Authors (amkryukov@gmail.com) OldStandard-Bold.ttf: Copyright 2011 The Old Standard Project Authors (amkryukov@gmail.com)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== imbue
+Copyright 2020 The Imbue Project Authors (https://github.com/Etcetera-Type-Co/Imbue)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== square-peg
+Copyright 1995-2021 The Square Peg Project Authors (https://github.com/googlefonts/square-peg)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== vujahday-script
+Copyright 2003 The Vujahday Script Project Authors (https://github.com/googlefonts/vujahday)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== patrick-hand
+Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== moon-dance
+Copyright 2004 The Moon Dance Project Authors (https://github.com/googlefonts/moondance)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== amatic-sc
+Copyright 2015 The Amatic SC Project Authors (https://github.com/googlefonts/AmaticSC) AmaticSC-Bold.ttf: Copyright 2015 The Amatic SC Project Authors (https://github.com/googlefonts/AmaticSC)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== ibm-plex-mono
+Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ThinItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ExtraLight.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ExtraLightItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Light.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-LightItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Regular.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Italic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Medium.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-MediumItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-SemiBold.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-SemiBoldItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Bold.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-BoldItalic.ttf: Copyright 2017 IBM Corp. All rights reserved.
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== bonheur-royale
+Copyright 2005-2021 The Bonheur Royale Project Authors (https://github.com/googlefonts/bonheur-royale)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== lavishly-yours
+Copyright 2014-2021 The Lavishly Yours Project Authors (https://github.com/googlefonts/lavishly-yours)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== hurricane
+Copyright 2016-2021 The Hurricane Project Authors (https://github.com/googlefonts/hurricane)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+
+== courier-prime (figures typed on Form 11 only, declared in css/paper1.css; it has no Vietnamese)
+Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime)
+SIL Open Font License 1.1, https://scripts.sil.org/OFL
+

@@ -1,0 +1,30 @@
+// Half a catalogue page, hanging from the nail it was spiked on. Push it and it swings. One advertisement has been ringed in pencil, twice.
+import { X, stage, sheet, ground, spring, finger, canvas, picsOf, faces, texture, paperMat, noise, wear, pencilled, lay } from '../paper1.js';
+import { clamp, seeded } from '../util.js';
+import { small } from './form.js';
+const W = 420, H = 540, INK = '#27231f', SHOW = 'Imbue', BODY = '"Old Standard TT"', NAIL = { x: -20, y: H / 2 - 17 }, PRICES = ['12/6', '4/11', '7/9', '2/6', '5/-', '17/6', '1/9', '39/6', '3/3', '6/8', '14/-', '2/11', '8/6', '21/-', '4/4', '1/3', '9/-', '3/9'], SPOT = [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4], [3, 4], [0, 5], [1, 5], [2, 5], [3, 5]];
+function printed(base, P, tr) {
+  const c = canvas(W, H), k = canvas(W, H), g = k.g, R = seeded(31); c.g.drawImage(base, 0, 0, W, H); g.fillStyle = g.strokeStyle = INK;
+  SPOT.forEach(([i, j], n) => { const x = 8 + i * 102, y = 10 + j * 93; g.textAlign = 'right'; g.font = `700 16px ${BODY}`; g.fillText(PRICES[n], x + 92, y + 82); g.textAlign = 'left'; small(g, x + 4, y + 70, 46, 3, R, 2.5, 4.6); });
+  // the advertisement: a line of small words and large ones, a line shouted right across the box, then the goods and the price beside the engraving
+  const [first, ...rest] = tr(P.text).match(/[^.]+\.(?:\d+\.?)?/g).map(t => t.trim()), parts = [], print = (t, x, y) => { g.globalAlpha = .95; g.fillText(t, x, y); g.globalAlpha = .35; g.fillText(t, x + .4, y); g.globalAlpha = 1; };
+  for (const q of first.split(' ')) { const loud = q.length > 1 && q === q.toUpperCase() && /\p{Lu}/u.test(q), e = parts.at(-1); if (e?.loud === loud) e.s += ' ' + q; else parts.push({ s: q, loud }); }
+  const cry = parts.pop().s, marks = /[ỨỔỊẬẾ]/.test(first), mid = 262, fit = (t, z, w, f) => { g.font = f(z); const m = g.measureText(t).width; g.font = f(z = Math.min(z, z * w / m)); return z; }; let x = 0; for (const q of parts) { q.f = q.loud ? `700 ${marks ? 44 : 50}px ${SHOW}` : `italic 400 21px ${BODY}`; g.font = q.f; q.x = x; x += g.measureText(q.s).width + 8; } g.textAlign = 'left'; for (const q of parts) { g.font = q.f; print(q.s, mid - (x - 8) / 2 + q.x, marks ? 250 : 246); }
+  g.textAlign = 'center'; fit(cry, 56, 264, z => `700 ${z}px ${SHOW}`); print(cry, mid, marks ? 300 : 293); rest.forEach((t, i) => { fit(t, 21, 158, z => `${i ? '700' : 'italic 400'} ${z}px ${BODY}`); print(t, 314, 331 + i * 25); });
+  wear(k, noise('press', 256, 5, .2, 2.8, 9), .30, 2.2); wear(k, noise('tooth', 256, 1, .1, 1.5), .26, 1.1); g.globalCompositeOperation = 'destination-in'; g.drawImage(base, 0, 0, W, H); lay(c, k, 'multiply', .93);
+  // the pencil goes round, and round again, harder
+  const p = canvas(W, H), q = p.g; q.strokeStyle = '#34333a'; q.lineCap = 'round'; for (const [cx, cy, rx, ry, a0, len, w, al, s] of [[261, 287, 151, 101, -2.3, 6.75, 1.7, .72, 1], [259, 289, 155, 106, -2.0, 7.1, 2.5, .9, 2]]) { let px, py; for (let i = 0; i <= 220; i++) { const t = i / 220, a = a0 + t * len, wob = 1 + .022 * Math.sin(a * 2.3 + s) + .012 * Math.sin(a * 5.1 + s * 3) + (t - .5) * .035, sq = 1 / Math.pow(Math.pow(Math.abs(Math.cos(a)), 2.7) + Math.pow(Math.abs(Math.sin(a)), 2.7), 1 / 2.7), X = cx + Math.cos(a) * rx * sq * wob, Y = cy + Math.sin(a) * ry * sq * wob; if (i) { q.globalAlpha = al * (.8 + .2 * Math.sin(i * .3)) * Math.min(1, (220 - i) / 12 + .3); q.lineWidth = w * (.75 + .35 * Math.sin(a * 1.7 + s) ** 2); q.beginPath(); q.moveTo(px, py); q.lineTo(X, Y); q.stroke(); } px = X; py = Y; } } pencilled(p, .6); const pg = p.g; pg.globalAlpha = 1; pg.globalCompositeOperation = 'destination-in'; pg.drawImage(base, 0, 0, W, H); lay(c, p, 'multiply', 1); return c;
+}
+export default function advert(ctx) {
+  const P = ctx.T.advert.paper, a = spring(-.10, 26, 1.5), lift = spring(0, 60, 8); let g, base; ctx.plain(() => [P.text]); a.to = -.012; a.v = .25;
+  const s = stage(ctx, { max: 1.5, reach: 560, sun: [-.50, .60, .74], frame: q => q > 1.15 ? { w: 470, h: 552, y: -3 } : { w: 424, h: 560, y: -4 } });
+  const swing = () => { const sway = clamp(a.v * 10, -26, 26), up = lift.x; g.shape((x, y, p) => { const u = (x - NAIL.x) / W, v = (NAIL.y - y) / H; p.x = x - NAIL.x; p.y = y - NAIL.y; p.z = 3 + v * v * (9 + up * 34) + Math.abs(u) * v * 10 + sway * u * v * 2.2 + 2.6 * Math.sin(v * 5 + u * 3); }); g.position.set(NAIL.x, NAIL.y, 0); g.rotation.z = a.x; };
+  const build = async () => {
+    const [im, nor, oak, oakn] = await picsOf('advert.webp', 'advert_n.webp', 'oak.webp', 'oak_n.webp'); await faces(`700 40px ${SHOW}`, `700 17px ${BODY}`, `italic 17px ${BODY}`); if (ctx.dead) return; base = im; ground(s, { map: oak, nor: oakn, tile: 900, z: -4, tint: '#a08f86', x: 210, dim: '.soft' });
+    g = sheet(s, { w: W, h: H, nx: 20, ny: 28, front: paperMat(texture(printed(im, P, ctx.tr)), texture(nor, { data: true }), { relief: 1.3 }), order: 2 }); const iron = new X.MeshStandardMaterial({ color: '#6d6a68', roughness: .42, metalness: .3 }), n = new X.Mesh(new X.SphereGeometry(6.4, 20, 14), iron), b = new X.Mesh(new X.CylinderGeometry(2.2, 2.2, 22, 10), iron); n.scale.z = .5; n.position.set(NAIL.x + 2, NAIL.y - 2, 24); b.rotation.x = Math.PI / 2; b.position.set(NAIL.x, NAIL.y, 12); n.castShadow = b.castShadow = true; n.renderOrder = b.renderOrder = 5; s.scene.add(n, b); swing();
+  };
+  s.tick = dt => { if (!g) return 0; const m = a.step(dt), l = lift.step(dt); if (m || l) swing(); return m || l; }; let from = 0;
+  finger(ctx, s, { down(p) { if (!g) return false; from = a.x; lift.to = 1; ctx.A.fx('paper', { vol: .4 }); s.dirty = 1; }, move(p, d) { const q = o => Math.atan2(o.x - NAIL.x, NAIL.y + 60 - o.y); a.to = clamp(from + (q(p) - q(d.from)) * .8, -.5, .5); s.dirty = 1; }, up(d, tap) { lift.to = 0; a.to = -.012; if (tap) a.v += d.from.x > NAIL.x ? .8 : -.8; ctx.A.fx('rustle', { vol: .4 }); } });
+  build().catch(e => console.error(e));
+  return { relang() { if (!g) return; g.front.material.map.dispose(); g.front.material.map = texture(printed(base, P, ctx.tr)); s.dirty = 1; }, close: () => s.end() };
+}

@@ -23,7 +23,7 @@ export function film(ctx, { onEnd } = {}) {
   const finish = () => { if (over) return; over = true; stop(); onEnd?.(); };
   const stop = ctx.every(dt => {
     if (over) return; if (!ready) { ready = reel.now.work(14); if (ready) sound.music('film'); return; } // the sixty neighbours are cut out first, in the dark
-    const at = window.__manual ? null : sound.at?.('film'), off = at == null ? 0 : at - heard - dt; heard += dt + (off > .25 ? off : clamp(off * .1, -dt / 2, dt / 2)); reel.update(pictured(heard) - reel.t);   // in step with what can be heard, without a jerk
+    const at = window.__manual ? null : sound.at?.('film'), off = at == null ? 0 : at - heard - dt; heard += dt + (off > .1 ? off : clamp(off * .25, -dt / 2, dt / 2)); reel.update(pictured(heard) - reel.t);   // in step with what can be heard, without a jerk
     reel.draw(); if (reel.t >= BEATS.end) return finish();
     // a slow machine gets a coarser picture rather than a slower film
     frames++; spent += dt; if (frames >= 50) { if (spent / frames > .0215 && sharp > 1) { sharp = Math.max(1, sharp * .8); fit(); } frames = spent = 0; }

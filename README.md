@@ -22,6 +22,6 @@ python3 -m http.server
 
 Then open http://localhost:8000.
 
-## Credits
+## Licence
 
-Tunes, recordings, materials and fonts that came from elsewhere are listed in [CREDITS.txt](CREDITS.txt) and [fonts/LICENSES.txt](fonts/LICENSES.txt).
+The code and everything made for the game are under the [MIT licence](LICENSE). Fonts, recordings and three.js keep the licences they came with. They are listed in [CREDITS.txt](CREDITS.txt) and [fonts/LICENSES.txt](fonts/LICENSES.txt).

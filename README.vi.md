@@ -22,6 +22,6 @@ python3 -m http.server
 
 Rồi mở http://localhost:8000.
 
-## Ghi nguồn
+## Giấy phép
 
-Giai điệu, bản thu, vật liệu và phông chữ lấy từ nơi khác ghi trong [CREDITS.txt](CREDITS.txt) và [fonts/LICENSES.txt](fonts/LICENSES.txt).
+Mã nguồn và những gì làm riêng cho game theo [giấy phép MIT](LICENSE). Phông chữ, bản thu và three.js giữ giấy phép riêng, ghi trong [CREDITS.txt](CREDITS.txt) và [fonts/LICENSES.txt](fonts/LICENSES.txt).

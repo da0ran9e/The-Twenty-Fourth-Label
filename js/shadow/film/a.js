@@ -4,7 +4,7 @@ import { walk } from '../play.js';
 import { shut, toFace, toPart, toStage, salute, ARM } from '../acts.js';
 import { puff } from '../props.js';
 import { bump } from '../cut.js';
-import { BEATS as B } from './beats.js';
+import { BEATS as B, STRIKE, pictured } from './beats.js';
 import { dotBack } from './back.js';
 import { snowed, postCap, wear, looseCap, kit } from './dress.js';
 import { wall, counter, clock, box, crowd, hats } from './hall.js';
@@ -39,7 +39,7 @@ export function sceneA(S) {
   crisp.seq(B.looksUp + .5, [0, .22, { F: shut(1), '@handF': 'flat', shrug: 2 }], [1.4, 1.6, { shake: .5, shrug: 4 }]); amos.seq(B.looksUp + .4, [0, .25, { F: shut(2), '@handF': 'flat', shrug: 2 }], [1.6, 1.6, { shake: .5 }]); posy.seq(B.looksUp + .1, [0, .2, { F: shut(1), B: shut(0, 2), '@handF': 'flat', '@handB': 'flat', hy: 0, neck: 0 }], [1.4, 1.8, { shake: 1.2, shrug: 3 }]);
   posy.seq(B.snort, [0, .07, { body: 20, head: 16, jaw: 20, shake: 0, F: [96, 40, 0], B: [90, 50, 0], hy: 4 }, 'o'], [.16, .16, { body: 0, head: -6, jaw: 0, F: shut(1), B: shut(0, 2), hy: 0, neck: 2 }]); S.fx(B.snort, 'giggle', { vol: .35 }); crisp.seq(B.snort + .1, [0, .1, { shake: 0, hface: -1 }], [.6, .12, { hface: 1 }]);
   // everybody
-  S.fx(B.everybody, 'giggle', { vol: .9 }); for (const [d, v] of [[.25, .7], [.6, .8], [1.3, .6]]) S.fx(B.everybody + d, 'giggle', { vol: v }); S.fx(B.everybody + .15, 'hat'); for (let i = 0; i < 9; i++) S.fx(B.midnight + i * 1.25, 'churchbell', { vol: i < 2 ? .7 : .7 / (i * .7) }); for (let i = 0; i < 24; i += 2) S.fx(i, 'tick', { vol: i < 4 ? .7 : .3 });
+  S.fx(B.everybody, 'giggle', { vol: .9 }); for (const [d, v] of [[.25, .7], [.6, .8], [1.3, .6]]) S.fx(B.everybody + d, 'giggle', { vol: v }); S.fx(B.everybody + .15, 'hat'); for (let i = 0; i < 7; i++) S.fx(pictured(28.3 + i * 1.5), 'churchbell', { vol: i < 2 ? .7 : .7 / (i * .7) }); for (let s = 1.3; s < 23.5; s += 1.5) S.fx(pictured(s), 'tick', { vol: s < 4 ? .7 : .3 });   // on the beat
   const E = B.everybody; posy.seq(E, [0, .15, { F: [165, 14, 0], B: [172, 10, 0], '@handF': 'open', '@handB': 'open', jaw: 22, head: -20, shrug: 0 }, 'b'], [3.9, .3, { F: [24, 110, 0], B: [28, 106, 0], jaw: 0, head: -8 }]); posy.extra.push((v, t) => { const a = t - E; if (a > 0 && a < 3.9) v.y = -Math.abs(Math.sin(a * 7.4)) * 24; if (t > B.itFits + .3 && t < 38.6) v.y = -Math.abs(Math.sin((t - B.itFits) * 7.4)) * 12; });
   dot.seq(E, [0, .1, { shrug: 4, neck: 2, body: -5 }, 'o'], [.45, .3, { jaw: 24, head: -28, shake: .9, body: -9, shrug: 0, F: [58, 84, 0], B: [64, 78, 0] }], [1.7, .4, { body: 24, head: 12, F: toFace(46, 6, 170), B: toFace(40, 18, 170) }], [3, .4, { body: -2, head: -8, jaw: 0, shake: .3 }], [3.3, .3, { F: toFace(48, -40, 170) }], [3.9, .3, { F: [20, 40, 0], B: [24, 44, 0], shake: 0, body: 2, head: 4 }]);
   crisp.seq(E + .35, [0, .25, { F: [70, 60, 0], '@handF': 'open', body: -12, head: -26, jaw: 18, shake: 1, shrug: 0 }, 'b'], [1.2, .4, { body: 26, head: 14, F: toStage(30, -99, 30), '@handF': 'flat' }], [2.8, .4, { body: 0, head: -4, jaw: 0, shake: .15 }], [3, .3, { F: toFace(58, 6, 170) }], [3.7, .4, { F: [74, 14, 0], '@handF': 'open', shake: 0, head: 6 }], [4.8, .5, { F: ARM.back }]); amos.seq(E + .2, [0, .25, { F: [40, 90, 0], B: [30, 100, 0], head: -30, jaw: 20, body: -12, shake: .8 }, 'b'], [2.6, .5, { head: 0, jaw: 0, body: 2, shake: 0 }], [3.6, .3, { F: [10, 20, 0], B: [6, 24, 0], '@handF': 'flat' }]);
@@ -57,7 +57,7 @@ export function sceneA(S) {
       const o = clamp((t - B.box - .15) / .42); box.open = o < 1 ? o * o * (2.4 - 1.4 * o) : 1; const q = dot.point('flapF', -2, -52); cap.off = t < 32.35 || t > B.capOn + .5; const on = seg(t, B.capOn, B.capOn + .45), hd = dot.face(2, -74); cap.x = q[0] + 5 + (hd[0] - q[0] - 5) * on; cap.y = q[1] - 8 + (hd[1] - q[1] + 8) * on; cap.face = 1; cap.rot = Math.sin(t * 2.2) * 5 * (1 - on); void dt;
     },
     draw(g, t) {
-      const strike = t < B.midnight ? 0 : bump(clamp(((t - B.midnight) % 1.25) / 1.1)) * (1 - seg(t, 32, 38)), late = t < 9 ? 3 : t < 18 ? 2 + (1 - seg(t, 9, 9.2)) : t < B.midnight ? 1 + (1 - seg(t, 18, 18.2)) : 1 - seg(t, B.midnight - .1, B.midnight), dim = seg(t, 13, 14.4) * (1 - seg(t, 22.9, 24));
+      const strike = t < B.midnight ? 0 : bump(clamp(((t - B.midnight) % STRIKE) / 1.1)) * (1 - seg(t, 32, 38)), late = t < 9 ? 3 : t < 18 ? 2 + (1 - seg(t, 9, 9.2)) : t < B.midnight ? 1 + (1 - seg(t, 18, 18.2)) : 1 - seg(t, B.midnight - .1, B.midnight), dim = seg(t, 13, 14.4) * (1 - seg(t, 22.9, 24));
       far.draw(g); clock(g, t, late, strike); for (const x of [-92, 92]) glow(g, x, -221, 70, '255,214,140', .5 + .05 * Math.sin(t * 9 + x) + strike * .2); room.draw(F, g, t); F.view(g, .97); sky.draw(g, t, true); desk.draw(g); box.draw(g); room.drawFront(g, t);
       if (dim > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(17,9,20,${.68 * dim})`; g.fillRect(0, 0, F.W, F.H); F.view(g); glow(g, back.x, -96, 120, '146,170,220', .34 * dim); if (t > 20) glow(g, -20, -128, 70, '255,214,140', .4 * dim); }
       F.actors([amos, posy, back, crisp, dot, cap, tag, snowfall], { tint: { snow: '#e9f0f9', cap: '#3563a6', gold: '#f2c14e', book: '#5a2414', paper: '#c9472f' }, shade: a => { F.view(a); a.globalAlpha = 1; glow(a, 0, -250, 210, '255,150,70', .16); } });

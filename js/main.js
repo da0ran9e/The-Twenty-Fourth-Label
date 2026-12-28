@@ -71,7 +71,7 @@ export const game = {
   async halves(pair) { if (pair) await aside(pair); if (!has('recipeL') || !has('recipeR') || S.seen.recipe?.solved) return; if (await game.clear('halves', { name: T.recipe.name, say: U.both, go: U.join })) { game.find('recipe'); await game.play('recipe'); } },
   /** The morning of the 24th, 1958: Dot at the table with nine parcels and no labels. */
   async morning() { const room = view.room; view.rig.go('table'); view.toDim = 0; A.fx('reveal'); await view.reveal(room.spot.table.pos, 13, 2.4, k => A.then(k)); await wait(400); await game.play('parcels', { auto: 1200 }); A.fx('fade'); await view.reveal(null, 0, 2, k => A.then(k)); },
-  async string() { const v = await game.play('string'); if (!v) return; game.over = true; try { const m = await import('./ending.js'); await m.ending(game); } catch (e) { console.error(e); game.home(); } },
+  async string() { A.soon('home'); const v = await game.play('string'); if (!v) return; game.over = true; try { const m = await import('./ending.js'); await m.ending(game); } catch (e) { console.error(e); game.home(); } },
   lever() { const n = 'lever' + (1 + Math.floor(Math.random() * 3)); view.tween(.35, k => view.room.move(n, { axis: 'x', turn: .5 * ease(k) })).then(() => wait(500)).then(() => view.tween(.6, k => view.room.move(n, { axis: 'x', turn: .5 * (1 - ease(k)) }))); },
   swing(part, axis = 'x', a = .5) { let t = 0; const room = view.room, f = dt => { t += dt; room.move(part, { axis, turn: a * Math.sin(t * 9) * Math.exp(-t * 1.5) }); if (t > 4) { room.move(part, {}); view.jobs.delete(f); } }; view.jobs.add(f); },
   // -------------------------------------------------------------- beginning and end

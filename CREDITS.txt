@@ -34,7 +34,7 @@ The photograph of the thirty-one (site/img/photo, site/img/pegs/photo.webp, site
 
 Sound (site/js/audio.js, site/audio, build/audio)
 - All noises, the 8-bit voices, the plucked string and the sounds of each place: made in the page by our own code. No recordings.
-- Music: written, arranged and rendered by our scripts (build/audio: hymn.py, dance.py, tunes.py, cues.py). Tunes: “Cranham” (In the bleak midwinter), Gustav Holst, 1906, public domain; “The Holly and the Ivy”, traditional. The counter’s waltz, the Top House waltz, the sorting room’s tiptoe, the tune hummed upstairs, and the dolls’ march in the shed are ours.
+- Music: written, arranged and rendered by our scripts (build/audio: hymn.py, dance.py, ending.py, tunes.py, cues.py). Tunes: “Cranham” (In the bleak midwinter), Gustav Holst, 1906, public domain; “The Holly and the Ivy”, traditional. The counter’s waltz, the Top House waltz, the sorting room’s tiptoe, the tune hummed upstairs, and the dolls’ march in the shed are ours.
 - Single notes the players are built from:
   - University of Iowa Electronic Music Studios, Musical Instrument Samples (trumpet, B flat clarinet, bassoon, flute, tenor trombone, tuba, violin, plucked violin, cello and double bass, xylophone, orchestra bells), recorded by Lawrence Fritts: “freely available ... may be downloaded and used for any projects, without restrictions”. theremin.music.uiowa.edu/MIS.html
   - VSCO 2 Community Edition by Versilian Studios / Sam Gossner (horn, violin section, cello section, small chamber organ), CC0. github.com/sgossner/VSCO-2-CE; the organ note by note from freesound.org/people/Samulis

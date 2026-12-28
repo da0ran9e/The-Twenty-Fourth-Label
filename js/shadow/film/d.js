@@ -3,7 +3,7 @@ import { clamp, ease, seeded, TAU } from '../../util.js';
 import { walk } from '../play.js';
 import * as who from '../people.js';
 import { shut, toFace, toPart, toStage } from '../acts.js';
-import { BEATS as B } from './beats.js';
+import { BEATS as B, pictured } from './beats.js';
 import { nearArm } from './dress.js';
 import { Flakes, Vapour, chain, cutout, fade, fibres, glow, label, ring } from './paint.js';
 
@@ -48,7 +48,7 @@ export function sceneStreet(S) {
   // his arms do not know what to do. Then they do
   const G = B.hug; crisp.seq(G, [-.02, .1, { body: -7, shrug: 4, F: [112, 12, 0], B: [100, 10, 0], '@handF': 'open', head: 20 }, 'o'], [.14, .3, { body: 0, shrug: 2 }, 'b'], [.9, .4, { head: 0, F: [98, 26, 0] }], [1.5, .4, { head: 26, B: [84, 22, 0] }], [2, .6, { F: [74, 40, 0], B: [66, 34, 0], shrug: 1 }], [B.hisArms - G, 1, { F: toPart(clara, 'torso', -7, -72, 24), B: toPart(clara, 'torso', -9, -84, 24), '@handF': 'flat', body: 13, head: 34, hy: 3, shrug: 0, neck: 0 }, 's']); for (const p of [crisp, clara]) p.extra.push((v, t) => { v.body += Math.sin((t - 90) * 2.1) * 1.3 * clamp(t - 90.2) * (p === clara ? -1 : 1); });
 
-  for (let i = 0; i < 9; i++) S.fx(t0 + .2 + i * 1.15, 'churchbell', { vol: .55 - i * .05 }); for (let i = 0; i < 8; i++) S.fx(t0 + .6 + i * .65, 'snow', { vol: .28 }); const gift = { x: 0, y: 0, a: 0, w: 0, vx: 0, tx: 0, ty: 0, draw(g) { const { x, y, a } = this; g.save(); g.translate(x, y); g.rotate(a * .35); g.strokeStyle = '#6a3a1c'; g.lineWidth = .9; g.beginPath(); g.moveTo(0, 0); g.lineTo(-9, 9); g.moveTo(0, 0); g.lineTo(9, 9); g.stroke(); g.fillStyle = '#c98d52'; g.fillRect(-16, 9, 32, 23); g.fillStyle = 'rgba(255,236,190,.35)'; g.fillRect(-16, 9, 32, 1.6); g.beginPath(); g.moveTo(-4, 9); g.lineTo(-4, 32); g.moveTo(-16, 21); g.lineTo(16, 21); g.stroke(); g.restore(); g.strokeStyle = '#e9d8b0'; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y + 3); g.lineTo(this.tx, this.ty); g.stroke(); label(g, this.tx + Math.sin(-a * 1.6) * 6.6, this.ty + Math.cos(a * 1.6) * 6.6, 90 + a * 92, .72, { shine: .3, wide: .9 }); } };
+  for (let i = 0; i < 7; i++) S.fx(pictured(68.8 + i * 1.5), 'churchbell', { vol: .55 - i * .06 }); for (let i = 0; i < 8; i++) S.fx(t0 + .6 + i * .65, 'snow', { vol: .28 }); const gift = { x: 0, y: 0, a: 0, w: 0, vx: 0, tx: 0, ty: 0, draw(g) { const { x, y, a } = this; g.save(); g.translate(x, y); g.rotate(a * .35); g.strokeStyle = '#6a3a1c'; g.lineWidth = .9; g.beginPath(); g.moveTo(0, 0); g.lineTo(-9, 9); g.moveTo(0, 0); g.lineTo(9, 9); g.stroke(); g.fillStyle = '#c98d52'; g.fillRect(-16, 9, 32, 23); g.fillStyle = 'rgba(255,236,190,.35)'; g.fillRect(-16, 9, 32, 1.6); g.beginPath(); g.moveTo(-4, 9); g.lineTo(-4, 32); g.moveTo(-16, 21); g.lineTo(16, 21); g.stroke(); g.restore(); g.strokeStyle = '#e9d8b0'; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y + 3); g.lineTo(this.tx, this.ty); g.stroke(); label(g, this.tx + Math.sin(-a * 1.6) * 6.6, this.ty + Math.cos(a * 1.6) * 6.6, 90 + a * 92, .72, { shine: .3, wide: .9 }); } };
   return {
     dark: .55, base: [[-40, -190, 320], [-60, -150, 600]], cam: [[t0 - .5, .1, [-140, -240, 320], [-130, -170, 600]], [t0 + 1.2, 4.6, [-6, -156, 250], [-10, -138, 480], 'io'], [D - .2, 1.6, [36, -130, 184], [34, -128, 370]], [H - .5, 2.6, [46, -134, 146], [46, -136, 306]], [N - .2, 2.2, [54, -118, 156], [54, -132, 310]], [U + .2, .9, [28, -112, 160], [28, -126, 330]], [G + .9, 3, [22, -110, 122], [22, -122, 268]]],
     update(t, dt) {

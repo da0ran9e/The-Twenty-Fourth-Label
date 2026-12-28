@@ -15,16 +15,17 @@ import { clamp, lerp, rand, pick } from './util.js';
 /** “In the bleak midwinter, frosty wind made moan”: eleven notes for eleven pegs. Gustav Holst, 1906. */
 export const TUNE = [69, 70, 72, 69, 67, 65, 67, 69, 67, 62, 67];
 
-/** Pieces that go by another name in the game: the way home begins with the coat. */
-const PIECE = { title: 'village', coat: 'hook' };
+/** Pieces that go by another name in the game. */
+const PIECE = { title: 'village' };
 /** L: seconds in one pass. pair: two files of the same length, _a for 1998 and _b for 1958. key: semitones from F to the note it is at home on. both: this place remembers something, so 1958 is fetched as soon as 1998 is playing.
- *  after: another 1998, once the memory of the place has been seen. bar: seconds in a bar, for pieces that follow one another on a bar line.
+ *  after: another 1998, once the memory of the place has been seen.
  *  A place has one piece of about three minutes: one tune, one tempo. Whatever happens there, the piece goes on; a touch only changes who is playing it.
+ *  home is the way home, from the coat on its hook to the two of them at the door. The film and the names at the end are played once.
  *  Every file starts HEAD seconds early, with the end of the loop, and runs on a little past it, so the seam never falls on the padding of the MP3. */
 const TRACK = {
   village: { L: 185.80667, pair: 1, key: 0 }, counter: { L: 177.39, pair: 1, key: 5, both: 1 }, sorting: { L: 172.8, pair: 1, key: 0, both: 1 }, upstairs: { L: 180, pair: 1, key: 0, both: 1 }, plums: { L: 180, pair: 1, key: 2, both: 1, after: 'plums_c' },
   shed: { L: 172.8, pair: 1, key: -3, both: 1 }, lane: { L: 180, pair: 1, key: 0, both: 1 }, tophouse: { L: 168, pair: 1, key: -3, both: 1 }, station: { L: 181.62, pair: 1, key: -2, both: 1 },
-  hook: { L: 28.8, bar: 3.6, next: 'pocket' }, pocket: { L: 28.8, bar: 3.6, next: 'kettle' }, kettle: { L: 28.8, bar: 3.6, next: 'names' }, names: { L: 28.8, bar: 3.6, next: 'slip' }, slip: { L: 14.4, bar: 3.6, next: 'two' }, two: { L: 28.8, bar: 3.6, next: 'film' }, film: { L: 0 }, credits: { L: 0, key: 5 }
+  home: { L: 172.8 }, film: { L: 0 }, credits: { L: 0, key: 5 }
 };
 /** Samples a second in the music once it is unpacked. Three minutes at 48000 would be 70 MB; at 32000 they are 46, and what is lost lies above the smallest bell. */
 const RATE = 32000;
@@ -306,20 +307,18 @@ class Sound {
 
   /** near: see past(). */
   music(name, near = 0) {
-    const id = name ? PIECE[name] ?? name : null; this.want = id; if (this.cur && this.cur.id === id) return this.past(near); this.near = near; if (!this.x) return; const old = this.cur, T = TRACK[id]; if (!T?.bar || !old?.T.bar || old.still) return this.turn(id);
-    this.load(id).then(b => { if (b && this.want === id && this.cur === old) this.turn(id, (T.bar - (this.x.currentTime - old.t0 + .12) % T.bar) % T.bar + .12); });   // one step of the way home follows another on a bar line, and one that has not begun yet gives up its place
+    const id = name ? PIECE[name] ?? name : null; this.want = id; if (this.cur && this.cur.id === id) return this.past(near); this.near = near; if (this.x) this.turn(id);
   }
-  /** From one piece to the next, in wait seconds. */
-  turn(id, wait = 0) {
-    const x = this.x, t = x.currentTime + wait, old = this.cur, g = v => { const n = x.createGain(); n.gain.value = v; return n; };
+  /** From one piece to the next. */
+  turn(id) {
+    const x = this.x, t = x.currentTime, old = this.cur, g = v => { const n = x.createGain(); n.gain.value = v; return n; };
     if (old) {
-      const away = () => { for (const s of Object.values(old.src)) try { s.stop(); } catch { /* never started */ } old.g.disconnect(); }; old.off = true;
-      if (old.t0 > x.currentTime) away();   // it was waiting for its bar line and now never comes in
-      else { if (!wait) old.g.gain.cancelScheduledValues(t); old.g.gain.setTargetAtTime(0, t, id === 'film' ? .12 : wait ? .25 : .6); setTimeout(away, wait * 1000 + 4500); if (old.T.pair && !old.still) this.left[old.id] = [t - old.t0, t]; }
+      old.off = true; old.g.gain.cancelScheduledValues(t); old.g.gain.setTargetAtTime(0, t, id === 'film' ? .12 : .6); if (old.T.L && !old.still) this.left[old.id] = [t - old.t0, t];
+      setTimeout(() => { for (const s of Object.values(old.src)) try { s.stop(); } catch { /* never started */ } old.g.disconnect(); }, 4500);
     }
-    this.cur = null; const T = TRACK[id]; if (!T) return; const been = this.left[id], back = T.pair && been && t - been[1] < 600 ? been[0] : 0;   // come back within ten minutes and the tune goes on where it was
-    const c = this.cur = { id, T, src: {}, buf: {}, had: {}, g: g(0), a: g(1), b: g(0), far: x.createBiquadFilter(), t0: t + (wait ? 0 : .06) - back, still: 0, up: 0 }; c.far.type = 'lowpass'; c.far.frequency.value = 800; c.a.connect(c.g); c.b.connect(c.far); c.far.connect(c.g); c.g.connect(this.low);
-    this.join(c, 'a', !T.pair ? id : T.after && this.near ? T.after : id + '_a'); if (T.pair && (this.near || this.years)) this.join(c, 'b', id + '_b'); if (T.next) this.soon(T.next); this.year(); if (T.key != null) { this.warm(['reveal', 'fade']); this.stings(); }
+    this.cur = null; const T = TRACK[id]; if (!T) return; const been = this.left[id], back = T.L && been && t - been[1] < 600 ? been[0] : 0;   // come back within ten minutes and the tune goes on where it was
+    const c = this.cur = { id, T, src: {}, buf: {}, had: {}, g: g(0), a: g(1), b: g(0), far: x.createBiquadFilter(), t0: t + .06 - back, still: 0, up: 0 }; c.far.type = 'lowpass'; c.far.frequency.value = 800; c.a.connect(c.g); c.b.connect(c.far); c.far.connect(c.g); c.g.connect(this.low);
+    this.join(c, 'a', !T.pair ? id : T.after && this.near ? T.after : id + '_a'); if (T.pair && (this.near || this.years)) this.join(c, 'b', id + '_b'); this.year(); if (T.key != null) { this.warm(['reveal', 'fade']); this.stings(); }
   }
   /** One of the two years of a piece, fetched and set going in time with the other. */
   join(c, k, file) { if (c.off || c.had[k] === file) return; c.had[k] = file; this.load(file).then(b => { if (!b) { if (c.had[k] === file) delete c.had[k]; } else if (!c.off && c.had[k] === file) { c.buf[k] = b; this.run(c, k); this.year(); if (c.T.both) this.join(c, 'b', c.id + '_b'); } }); }
@@ -328,11 +327,13 @@ class Sound {
     if (L && b.duration > L + .1) { s.loop = true; s.loopStart = HEAD - .05; s.loopEnd = HEAD - .05 + L; s.start(at, HEAD - .05 + (p + .05) % L); } else { if (L) s.loop = true; else if (p > b.duration - HEAD) return; s.start(at, HEAD + p % b.duration); if (!L) s.onended = () => { if (this.cur === c && !c.off) c.over = true; }; }
     try { c.src[k]?.stop(at); } catch { /* it had not begun */ } c.src[k] = s; if (!c.up) { c.up = 1; c.g.gain.setValueAtTime(0, at); c.g.gain.linearRampToValueAtTime(1, at + (p > .5 ? .7 : c.T.pair ? .25 : .02)); }
   }
+  /** The second at which that piece is now, if it is sounding. The film keeps time by it. */
+  at(id) { const c = this.cur; return this.on && c?.id === id && c.up ? this.x.currentTime - c.t0 : null; }
   /** From the top again, at that second, after a rest. */
   again(c, at) { c.still = 0; c.up = 0; c.t0 = at; c.g.gain.cancelScheduledValues(0); c.g.gain.setTargetAtTime(0, this.x.currentTime, .08); for (const k in c.buf) this.run(c, k); }
-  /** Twice round, or three times for the short ones on the way home, and then the music has nothing to say for a little while. There is the wind, and the clock. */
+  /** Twice round, and then the music has nothing to say for a little while. There is the wind, and the clock. */
   rest(t) {
-    const c = this.cur; if (!(c?.T.pair || c?.T.bar) || !c.up || this.years) return; const L = c.T.L; let end = c.t0 + (c.T.pair ? 2 : 3) * L; while (end < t - 1) end += L; /* a memory ran past it */ if (c.still) { if (t > c.still) this.again(c, t + .1); return; }
+    const c = this.cur; if (!c?.T.L || !c.up || this.years) return; const L = c.T.L; let end = c.t0 + 2 * L; while (end < t - 1) end += L; /* a memory ran past it */ if (c.still) { if (t > c.still) this.again(c, t + .1); return; }
     if (t > end - 1.6) { c.still = Math.max(t, end) + rand(12, 20); c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, Math.max(t, end - 1.1), .4); }
   }
   /** How much of the old band comes through the wall here: nothing until the memory of the place has been seen, and more as the evening goes on. */
